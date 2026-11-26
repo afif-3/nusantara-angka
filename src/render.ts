@@ -22,6 +22,7 @@ function shell(b: Bundle, active: string, title: string, desc: string, body: str
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title} — Nusantara Angka</title>
 <meta name="description" content="${desc}">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 24'%3E%3Crect width='32' height='12' fill='%23e2453c'/%3E%3Crect y='12' width='32' height='12' fill='%23f4f4f4'/%3E%3C/svg%3E">
 <style>${b.css}</style>
 </head>
 <body>
@@ -54,8 +55,9 @@ function kpiCards(b: Bundle): string {
     population: "Population", gdp: "GDP (nominal)", gdpGrowth: "GDP growth", inflation: "Inflation",
     unemployment: "Unemployment", poverty: "Poverty rate", internet: "Internet users", lifeExpectancy: "Life expectancy",
   };
+  const lowerBetter = new Set(["inflation", "unemployment", "poverty"]);
   return b.indicators.kpis.map((k: any) =>
-    `<article class="kpi" data-series="${k.series}"><div class="lab">${names[k.series]} · ${k.year}</div>` +
+    `<article class="kpi" data-series="${k.series}" data-good="${lowerBetter.has(k.series) ? "down" : "up"}"><div class="lab">${names[k.series]} · ${k.year}</div>` +
     `<div class="val">${k.headline}</div><div class="delta"></div><div class="sub">${k.sub}</div>` +
     `<div class="spark"></div></article>`).join("");
 }

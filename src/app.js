@@ -42,8 +42,9 @@ function drawChart() {
   if (state.type === "bar") {
     const bw = Math.min(38, (W - P.l - P.r) / ys.length * 0.62);
     vs.forEach((v, i) => {
-      const yTop = Y(Math.max(v, lo < 0 ? 0 : lo)), yBot = Y(lo < 0 ? 0 : lo);
-      g += `<rect class="pt" data-i="${i}" x="${X(i) - bw / 2}" y="${Math.min(yTop, yBot)}" width="${bw}" height="${Math.abs(yBot - yTop)}" rx="4" fill="${v < 0 ? "#5b8cff" : color}" opacity="0.88"/>`;
+      const base = lo < 0 ? 0 : lo;
+      const yTop = Y(Math.max(v, base)), yBot = Y(Math.min(v, base));
+      g += `<rect class="pt" data-i="${i}" x="${X(i) - bw / 2}" y="${yTop}" width="${bw}" height="${Math.max(2, yBot - yTop)}" rx="4" fill="${v < 0 ? "#5b8cff" : color}" opacity="0.88"/>`;
     });
   } else {
     const pts = vs.map((v, i) => `${X(i)},${Y(v)}`).join(" ");
@@ -132,7 +133,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const el = $(".spark", k); if (el) sparkline(el, s.values, s.format);
     const prev = s.values[s.values.length - 2], last = s.values[s.values.length - 1];
     const d = $(".delta", k);
-    if (d && prev) { const pc = (last - prev) / Math.abs(prev) * 100; d.textContent = (pc >= 0 ? "▲ +" : "▼ ") + pc.toFixed(1) + "% vs 2023"; d.className = "delta " + (pc >= 0 ? "up" : "down"); }
+    if (d && prev) {
+      const pc = (last - prev) / Math.abs(prev) * 100;
+      const lowerBetter = k.dataset.good === "down";
+      const good = lowerBetter ? pc <= 0 : pc >= 0;
+      d.textContent = (pc >= 0 ? "▲ +" : "▼ ") + pc.toFixed(1) + "% vs 2023" + (lowerBetter ? (good ? " · improving" : " · worsening") : "");
+      d.className = "delta " + (good ? "up" : "down");
+    }
   });
   const sel = $("#indselect");
   if (sel) {

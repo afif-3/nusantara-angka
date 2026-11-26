@@ -28,6 +28,12 @@ for (const p of bundle.provinces.provinces) {
     if (p[f] === undefined) throw new Error(`province ${p.name} missing ${f}`);
   }
 }
+for (const r of bundle.peers.rows) {
+  for (const f of ["country", "population", "gdpPerCapita", "gdpGrowth", "lifeExpectancy", "hdi", "internet"]) {
+    if (r[f] === undefined) throw new Error(`peer row ${r.country} missing ${f}`);
+  }
+}
+const totalPoints = Object.values<any>(bundle.indicators.series).reduce((n, s) => n + s.values.length, 0);
 
 const pages: Record<string, string> = {
   "index.html": indexPage(bundle),
@@ -41,4 +47,4 @@ for (const [name, html] of Object.entries(pages)) {
   writeFileSync(join(root, "out", name), html);
   console.log(`wrote out/${name} (${html.length} bytes)`);
 }
-console.log("Build complete: 4 pages, all data embedded, zero external requests.");
+console.log(`Build complete: 4 pages, ${totalPoints} data points across ${years.length} years, ${bundle.provinces.provinces.length} provinces, all embedded, zero external requests.`);
